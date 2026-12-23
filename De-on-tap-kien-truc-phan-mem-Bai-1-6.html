@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đề ôn tập mới · Kiến trúc phần mềm</title>
+  <style>
+    :root { color-scheme: light; --ink: #181934; --muted: #555d77; --line: #dce1ee; --accent: #493ac4; --paper: #fff; --wash: #f4f5fb; --yes: #146447; --no: #9b3039; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    header { background: #24204e; color: #fff; padding: 36px 0 43px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.65rem); line-height: 1.18; letter-spacing: -.035em; }
+    header p { color: #d8d5f1; margin-top: 9px; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; margin-block: 24px 44px; }
+    .panel { border: 1px solid var(--line); border-radius: 17px; background: var(--paper); box-shadow: 0 4px 14px #26224d08; }
+    article { padding: clamp(16px, 4vw, 34px); min-width: 0; }
+    aside { padding: 19px; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; color: var(--muted); font-size: .9rem; }
+    #number { color: #392aaa; background: #edeaff; border-radius: 8px; padding: 3px 9px; font-weight: 700; }
+    h2 { font-size: clamp(1.14rem, 2.5vw, 1.42rem); line-height: 1.4; }
+    [hidden] { display: none !important; }
+    #figure-note { margin: 12px 0; color: #785205; background: #fff6df; border-radius: 8px; padding: 8px 12px; font-size: .9rem; }
+    pre { margin: 14px 0; padding: 14px; overflow: auto; background: #eeeff8; border-radius: 10px; }
+    #options { display: grid; gap: 9px; margin-top: 20px; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+    button:hover:not(:disabled):not([aria-disabled="true"]) { border-color: var(--accent); background: #f0edff; }
+    button:focus-visible, select:focus-visible, summary:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:disabled { cursor: default; opacity: .48; }
+    .option { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; text-align: left; padding: 10px; min-height: 50px; width: 100%; }
+    .letter { background: #eeedf8; color: #383076; font-weight: 700; text-align: center; line-height: 30px; border-radius: 7px; }
+    .option span:last-child { align-self: center; }
+    .option[aria-disabled="true"] { cursor: default; }
+    .option.correct, .jump.correct { color: var(--yes); background: #e9f8ef; border-color: #82bf9d; }
+    .option.wrong, .jump.wrong { color: var(--no); background: #fff0ef; border-color: #e09da3; }
+    .correct .letter, .wrong .letter { color: inherit; background: #ffffffa0; }
+    #feedback { margin-top: 16px; border-left: 4px solid; border-radius: 8px; padding: 12px 14px; }
+    #feedback[data-result="correct"] { background: #eaf8ef; border-color: #25815d; }
+    #feedback[data-result="wrong"] { background: #fff1ef; border-color: #b34a51; }
+    #verdict { display: block; margin-bottom: 4px; }
+    #feedback[data-result="correct"] #verdict { color: var(--yes); }
+    #feedback[data-result="wrong"] #verdict { color: var(--no); }
+    .navigation { display: flex; justify-content: space-between; gap: 10px; margin-top: 23px; }
+    .navigation button { padding: 8px 13px; }
+    #next { color: #fff; background: var(--accent); border-color: var(--accent); }
+    #next:hover:not(:disabled) { color: #fff; background: #392aa6; }
+    .stats { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: .9rem; }
+    progress { width: 100%; height: 9px; accent-color: var(--accent); display: block; margin: 10px 0 15px; }
+    label { display: block; color: var(--muted); font-size: .88rem; font-weight: 600; }
+    select { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; margin: 4px 0 11px; }
+    summary { cursor: pointer; font-weight: 650; font-size: .92rem; }
+    #map { display: grid; grid-template-columns: repeat(auto-fit, minmax(35px, 1fr)); gap: 5px; margin: 8px 0 0; }
+    .jump { padding: 4px 0; font-size: .85rem; }
+    .jump[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .utilities { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .utilities button { padding: 5px 9px; font-size: .84rem; }
+    @media (max-width: 735px) {
+      header { padding: 25px 0; }
+      .wrap { width: calc(100% - 24px); }
+      main { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-block: 12px 24px; }
+      aside { grid-row: 1; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Đề ôn tập mới · Kiến trúc phần mềm</h1>
+      <p>40 câu theo Bài 1–6 · Chọn đáp án để xem điểm và lời giải ngay.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="panel" aria-labelledby="question">
+      <div class="meta"><span id="number"></span><span id="topic"></span></div>
+      <h2 id="question" tabindex="-1"></h2>
+      <pre id="code-panel" tabindex="0" aria-label="Đoạn mã hoặc sơ đồ trong câu hỏi" hidden><code id="code"></code></pre>
+      <div id="options" role="group" aria-label="Các lựa chọn trả lời"></div>
+      <div aria-live="polite" aria-atomic="true">
+        <section id="feedback" hidden><strong id="verdict"></strong><p id="explanation"></p></section>
+      </div>
+      <nav class="navigation" aria-label="Điều hướng câu hỏi">
+        <button type="button" id="previous">← Câu trước</button>
+        <button type="button" id="next">Câu tiếp →</button>
+      </nav>
+    </article>
+    <aside class="panel" aria-label="Tiến độ và chọn câu">
+      <div class="stats"><span id="count"></span><span id="score"></span></div>
+      <progress id="progress" aria-label="Tiến độ làm bài"></progress>
+      <label for="section">Phần ôn tập</label>
+      <select id="section">
+        <option value="0">Bài 1 · Câu 1–5</option>
+        <option value="1">Bài 2 · Câu 6–13</option>
+        <option value="2">Bài 3 · Câu 14–21</option>
+        <option value="3">Bài 4 · Câu 22–27</option>
+        <option value="4">Bài 5 · Câu 28–35</option>
+        <option value="5">Bài 6 · Câu 36–40</option>
+      </select>
+      <details id="question-list">
+        <summary>Chọn số câu</summary>
+        <div id="map"></div>
+      </details>
+      <div class="utilities">
+        <button type="button" id="unanswered">Đến câu chưa làm</button>
+        <button type="button" id="review">Ôn câu sai (0)</button>
+        <button type="button" id="reset">Làm lại bài</button>
+      </div>
+    </aside>
+  </main>
+  <script type="application/json" id="quiz-data">[{"id":1,"stem":"Khi có 250 lượt đặt lịch mỗi giây, p95 của thao tác giữ lịch phải dưới 400 ms. Theo Richards và Ford, phát biểu này thuộc chiều nào?","options":["Cấu trúc hệ thống","Đặc điểm kiến trúc","Quyết định kiến trúc","Nguyên tắc thiết kế"],"answer":"B","explanation":"Ngưỡng p95 tại một mức tải mô tả chất lượng cần đạt và có thể đo. Quyết định kiến trúc sẽ ràng buộc cách làm, chẳng hạn yêu cầu dùng một cơ chế điều phối cụ thể."},{"id":2,"stem":"P tốn 19 ngày công ban đầu và 4 ngày công mỗi lần thay đổi. Q tốn 31 ngày công ban đầu và 1 ngày công mỗi lần thay đổi. Sau 6 lần thay đổi, kết luận nào đúng nếu các yếu tố khác bằng nhau?","options":["P tốt hơn vì chi phí ban đầu thấp hơn 12 ngày công.","Hai phương án hòa vốn ở lần thay đổi thứ sáu.","Q tốn 37 ngày công, ít hơn 43 của P.","Q tốn 37 ngày công chỉ riêng cho bảo trì."],"answer":"C","explanation":"Tổng vòng đời của P là 19 + 6 × 4 = 43. Q là 31 + 6 × 1 = 37. Hai phương án hòa vốn sau bốn lần thay đổi, nên lần thứ sáu Q có chi phí thấp hơn."},{"id":3,"stem":"Kiến trúc sư chọn xử lý ảnh bất đồng bộ. Tài liệu đã ghi tên broker và cấu hình. Thông tin nào giúp nhóm xét lại lựa chọn này nhất khi lưu lượng thay đổi?","options":["Mục tiêu tiếp nhận nhanh, giả định về tải đột biến và thời gian hoàn tất có thể chấp nhận.","Phiên bản thư viện client đang dùng.","Cấu trúc thư mục chứa adapter gửi sự kiện.","Danh sách tham số mặc định của broker."],"answer":"A","explanation":"Mục tiêu, giả định và đánh đổi giải thích vì sao giải pháp phù hợp. Khi tải hoặc độ trễ chấp nhận được thay đổi, các thông tin này cho phép đánh giá lại quyết định. Phiên bản và cấu hình chủ yếu mô tả cách triển khai."},{"id":4,"stem":"Nhóm đổi tên một trường trong DB. Ứng dụng cũ và mới có thể chạy xen kẽ khi phát hành. Kế hoạch nào giữ khả năng quay lui tốt nhất?","options":["Xóa trường cũ trước để buộc mọi phiên bản dùng tên mới.","Đổi tên trường và chỉ kiểm thử ứng dụng mới với schema mới.","Đổi tên trường rồi quay lui riêng code ứng dụng nếu gặp lỗi.","Thêm trường mới, bảo đảm tương thích trong giai đoạn chuyển rồi bỏ trường cũ khi hết nhu cầu quay lui."],"answer":"D","explanation":"Mở rộng, chuyển đổi rồi thu hẹp schema giúp cả hai phiên bản cùng chạy trong giai đoạn chuyển. Quay lui code riêng lẻ có thể thất bại nếu schema đã phá tương thích với bản cũ."},{"id":5,"stem":"Trong ba sprint, nhóm liên tục đi vòng một quy tắc phân tầng vì đường chuẩn quá chậm. Kiến trúc sư nên làm gì trước?","options":["Coi mọi ngoại lệ là cố định vì mã đã phát hành.","Gửi lại quy tắc cũ và tăng số buổi kiểm tra thủ công.","Đo luồng thật với nhóm, đánh giá lại quy tắc rồi kiểm tra tự động phương án đã thống nhất.","Gỡ mọi giới hạn phụ thuộc giữa các tầng để tối đa hóa tốc độ."],"answer":"C","explanation":"Kiến trúc sư vừa đánh giá lại kiến trúc vừa theo dõi tuân thủ. Đo và trao đổi giúp xử lý nguyên nhân. Sau đó mới mã hóa quy tắc phù hợp thành phép kiểm tra."},{"id":6,"stem":"Phòng vận hành sân bay thay đổi cách chọn cổng. Phòng thương mại đổi công thức tính phí sử dụng cổng. GateService đang chứa cả hai quy tắc. Cách tách nào bám SRP nhất?","options":["Chia đôi lớp theo số dòng và giữ cả hai quy tắc trong mỗi lớp.","Tách GateAssignmentPolicy và GateFeePolicy theo hai nguồn thay đổi.","Bọc từng hàm bằng interface nhưng giữ quy tắc thay đổi cùng nhau.","Đổi tên GateService thành AirportService."],"answer":"B","explanation":"Hai actor có nhu cầu thay đổi độc lập. Tách theo chính sách cô lập tác động của từng actor. Độ dài lớp và số interface không quyết định một mô-đun có một trách nhiệm hay không."},{"id":7,"stem":"Mỗi loại bảo hiểm có công thức tính phụ phí riêng. Thiết kế nào cho phép thêm một loại mới mà tránh sửa bộ điều phối báo giá?","options":["Giữ bộ điều phối gọi RatingPolicy và đăng ký implementation mới tại điểm lắp ghép.","Truyền mã sản phẩm vào một switch trong bộ điều phối rồi thêm case.","Tạo lớp công thức mới rồi thêm nhánh để bộ điều phối khởi tạo nó.","Đưa switch vào hàm tĩnh rồi sửa hàm khi có biến thể mới."],"answer":"A","explanation":"RatingPolicy tạo điểm mở rộng theo OCP. Bộ điều phối dùng cùng hợp đồng dù thêm biến thể nào. Chuyển switch sang lớp khác vẫn để phần điều phối biến thể thay đổi mỗi lần."},{"id":8,"stem":"IndexReader.findTags() cam kết luôn trả danh sách. Client gọi .size() trên kết quả. Biến thể nào phá LSP?","options":["CachedIndexReader trả danh sách rỗng khi không có thẻ.","LocalIndexReader dùng chỉ mục khác và giữ nguyên đầu ra.","ReplicaIndexReader thêm phương thức báo trạng thái, giữ nguyên findTags().","CloudIndexReader trả null khi không có thẻ."],"answer":"D","explanation":"Trả null phá hậu điều kiện và khiến lời gọi .size() lỗi trong tình huống hợp lệ. Danh sách rỗng và thay đổi implementation phía trong vẫn giữ hợp đồng."},{"id":9,"stem":"Màn hình theo dõi chuyến bay chỉ dùng getStatus(), nhưng phải import FlightControl có cả divert() và cancel(). Thay kiểu lệnh cancel() làm màn hình phải cập nhật. Sửa nào hợp ISP?","options":["Giữ FlightControl, chỉ ghi chú cancel() là tùy chọn.","Để màn hình phụ thuộc FlightStatusReader, giữ các lệnh trong giao diện riêng.","Tạo lớp màn hình hiện thực đầy đủ rồi để hai lệnh rỗng.","Tạo giao diện lớn hơn và cho màn hình phụ thuộc giao diện mới."],"answer":"B","explanation":"ISP giảm việc client phải biết thao tác ngoài nhu cầu. Tách hợp đồng chỉ đọc loại bỏ phụ thuộc của màn hình vào kiểu dữ liệu liên quan lệnh điều khiển."},{"id":10,"stem":"BookVisit nhận PaymentPort qua constructor nhưng chữ ký của port nhận VendorSdkRequest. Nhận định DIP nào đúng nhất?","options":["Constructor injection đủ để đảm bảo DIP trong trường hợp này.","Thêm adapter thứ hai là đủ, giữ nguyên chữ ký port.","Nghiệp vụ vẫn phụ thuộc SDK. Dùng kiểu dữ liệu nghiệp vụ và ánh xạ trong adapter.","Đưa cả use case và port vào package SDK để giảm số import."],"answer":"C","explanation":"Tên interface chưa đủ nếu chữ ký kéo theo kiểu của SDK. Kiểu dữ liệu thuộc lõi giúp adapter phụ thuộc vào cả lõi lẫn SDK, trong khi lõi chỉ phụ thuộc hợp đồng nghiệp vụ.","code":"BookVisit → PaymentPort\nPaymentPort.charge(VendorSdkRequest request)"},{"id":11,"stem":"SqlCatalogAdapter hiện thực port do phía nghiệp vụ sở hữu. Khi chạy, CatalogUseCase gọi adapter qua port. Mũi tên phụ thuộc mã nguồn nào đúng?","options":["CatalogUseCase → SqlCatalogAdapter → CatalogPort","CatalogPort → CatalogUseCase → SqlCatalogAdapter","CatalogPort → SqlCatalogAdapter ← CatalogUseCase","CatalogUseCase → CatalogPort ← SqlCatalogAdapter"],"answer":"D","explanation":"Use case biết port, adapter biết port để hiện thực. Luồng gọi lúc chạy đến adapter vẫn có thể xảy ra khi mã nguồn use case không biết lớp cụ thể."},{"id":12,"stem":"Thêm định dạng mới buộc sửa hàm run(). Bản thân hàm cũng biết trực tiếp SDK của từng thư viện. Cặp nguyên lý nào khớp trực tiếp nhất với hai dấu hiệu?","options":["OCP và DIP","SRP và LSP","ISP và LSP","OCP và ISP"],"answer":"A","explanation":"OCP liên quan việc phải sửa hàm mỗi lần có biến thể. DIP liên quan việc logic cấp cao biết SDK cụ thể. Một hợp đồng Exporter và các adapter SDK xử lý cả hai dấu hiệu.","code":"class StatementExport {\n  byte[] run(String format, Statement s) {\n    if (format.equals(\\\"pdf\\\")) return new PdfSdk().write(s);\n    return new SheetSdk().write(s);\n  }\n}"},{"id":13,"stem":"Delivery cam kết nhận kiện từ 1 đến 30 kg. DroneDelivery chỉ nhận đến 8 kg. Cách thiết kế nào giữ hợp đồng thay thế rõ nhất?","options":["Đưa năng lực drone vào hợp đồng phù hợp và chọn phương tiện theo khối lượng trước khi giao.","Giữ nguyên kiểu con và cho ném lỗi với kiện 9–30 kg.","Giữ nguyên kiểu con và tự giảm số kg trong yêu cầu.","Thêm instanceof sau khi thực hiện giao hàng để nhận biết lỗi."],"answer":"A","explanation":"Giới hạn 8 kg siết tiền điều kiện của Delivery. Client đã dựa vào hợp đồng nhận đến 30 kg. Mô hình hóa năng lực ở ranh giới lựa chọn loại giao hàng giúp tránh thay bằng implementation không đáp ứng hợp đồng."},{"id":14,"stem":"Module đọc ảnh, cân bằng màu rồi tạo ảnh thu nhỏ. Đầu ra mỗi bước được dùng làm đầu vào bước tiếp theo. Loại cohesion đặc trưng nhất?","options":["Temporal cohesion","Communicational cohesion","Sequential cohesion","Logical cohesion"],"answer":"C","explanation":"Dấu hiệu là đầu ra bước trước chảy vào bước sau. Temporal nhóm theo thời điểm, còn communicational nhóm các thao tác dùng chung dữ liệu mà không nhất thiết có luồng nối tiếp."},{"id":15,"stem":"Một module ghi mã số 7 cho trạng thái hủy bởi người dùng. Module đọc phải diễn giải đúng cùng ý nghĩa đó. Đây là dạng connascence nào?","options":["Connascence of type","Connascence of meaning","Connascence of position","Connascence of execution"],"answer":"B","explanation":"Hai bên phải chia sẻ cách hiểu của một giá trị cụ thể. Một enum hoặc hằng có tên giúp biểu đạt ý nghĩa rõ ràng thay vì lặp lại mã số ngầm."},{"id":16,"stem":"Hai tác vụ chạy theo thứ tự nào cũng được. Chúng chỉ lỗi khi thời gian chạy chồng lên nhau. Đây là dạng connascence nào?","options":["Connascence of execution","Connascence of value","Connascence of position","Connascence of timing"],"answer":"D","explanation":"Lỗi xuất phát từ quan hệ thời gian giữa hai thao tác. Execution sẽ đòi hỏi một thứ tự thực thi bắt buộc, chẳng hạn luôn phải mở kết nối rồi mới ghi."},{"id":17,"stem":"A, B, C phụ thuộc X. X phụ thuộc D và E. X có 1 interface và 3 lớp cụ thể. Tính Instability I và Distance D của X.","options":["I = 0,60 và D = 0,15.","I = 0,40 và D = 0,35.","I = 0,40 và D = 0,65.","I = 0,25 và D = 0,35."],"answer":"B","explanation":"Ca = 3, Ce = 2 nên I = 2/5 = 0,40. Abstractness là 1/4 = 0,25. Khoảng cách bằng trị tuyệt đối của 0,25 + 0,40 − 1, tức 0,35."},{"id":18,"stem":"M ban đầu có Ca = 4, Ce = 2. Sau tái cấu trúc, M giữ nguyên Ca và không còn phụ thuộc module ngoài. I thay đổi thế nào?","options":["Giảm từ 1/3 về 0.","Tăng từ 2/3 lên 1.","Giữ nguyên 1/3 vì Ca không đổi.","Không tính được vì mẫu số bằng 0."],"answer":"A","explanation":"I = Ce/(Ca+Ce). Ban đầu là 2/6. Sau là 0/4. Bốn phụ thuộc đi vào vẫn được tính trong mẫu số."},{"id":19,"stem":"Theo biến thể LCOM đếm nhóm liên thông, a dùng x, b dùng x và y, c dùng y, d dùng z. Có lời gọi c → d. LCOM3 và LCOM4 lần lượt bằng bao nhiêu?","options":["3 và 2.","2 và 2.","1 và 1.","2 và 1."],"answer":"D","explanation":"LCOM3 nối theo trường, cho hai nhóm {a,b,c} và {d}. LCOM4 thêm cạnh lời gọi c–d, nối hai nhóm thành một. a và c đã liên thông qua b dù không trực tiếp chia sẻ trường."},{"id":20,"stem":"Dựa vào sơ đồ, tính LCOM2 = max(P − Q, 0), với P là số cặp method không chia sẻ trường, Q là số cặp chia sẻ trường.","options":["1","3","2","4"],"answer":"C","explanation":"Có 6 cặp. Chỉ a–b và b–c chia sẻ trường, nên Q = 2 và P = 4. LCOM2 bằng 2. Lời gọi b–d không biến hai method thành cặp chia sẻ trường.","code":"a: x\nb: x, y   (gọi d)\nc: y\nd: z"},{"id":21,"stem":"Một kiến trúc sư hiểu sâu SQL nhưng cần đánh giá phương án xử lý luồng sự kiện. Việc nào rèn technical breadth đồng thời hỗ trợ quyết định?","options":["Chỉ nghiên cứu thêm tùy chọn của một hệ SQL đã chọn từ đầu.","Chọn công nghệ nhiều lượt tải nhất.","So sánh các họ giải pháp và giới hạn của chúng, rồi kiểm chứng rủi ro lớn nhất.","Hoãn quyết định đến khi tự hiện thực được mọi ứng viên."],"answer":"C","explanation":"Breadth là khả năng nhận ra nhiều lựa chọn và trade-off. Thử nghiệm tập trung giúp hiểu sâu phần có rủi ro mà không cần thành thạo toàn bộ mọi giải pháp."},{"id":22,"stem":"Ở 800 yêu cầu/giây, mục tiêu là p95 ≤ 500 ms và tỷ lệ lỗi ≤ 0,5%. Kết quả thử đúng mức tải là p95 470 ms, lỗi 0,8%. Kết luận nào đúng?","options":["Đạt ngưỡng độ trễ, trượt ngưỡng lỗi nên kịch bản chưa đạt.","Đạt toàn bộ vì p95 dưới giới hạn.","Trượt độ trễ nhưng đạt tỷ lệ lỗi.","Chưa thể đánh giá vì phải dùng tải khác 800 yêu cầu/giây."],"answer":"A","explanation":"Bài thử khớp tải yêu cầu. 470 ≤ 500 nhưng 0,8% \u003e 0,5%. Cả hai tiêu chí phải đạt đồng thời."},{"id":23,"stem":"Yêu cầu phục hồi trong 12 phút và mất tối đa 90 giây dữ liệu. Kết quả thực tế phục hồi trong 9 phút nhưng mất 110 giây dữ liệu. Kết luận nào đúng?","options":["Trượt RTO, đạt RPO.","Đạt RTO, trượt RPO.","Đạt cả hai vì thời gian phục hồi còn dư ba phút.","Trượt cả hai vì mất dữ liệu đồng nghĩa không phục hồi."],"answer":"B","explanation":"RTO giới hạn thời gian phục hồi, 9 phút đạt mục tiêu 12 phút. RPO giới hạn khoảng dữ liệu có thể bị mất, và 110 giây đã vượt ngưỡng 90 giây."},{"id":24,"stem":"Chọn phát biểu diễn đạt một kịch bản modifiability có thể kiểm chứng.","options":["Dịch vụ dùng framework dễ bảo trì.","Nhóm cần hoàn thành mọi thay đổi thật nhanh.","Dịch vụ áp dụng ưu đãi trong tối đa 100 ms cho mỗi giao dịch.","Khi phòng vé thêm loại ưu đãi, nhóm sửa tối đa hai mô-đun và triển khai trong hai ngày."],"answer":"D","explanation":"Loại ưu đãi mới là kích thích. Phạm vi mô-đun và hai ngày là thước đo độ khó thay đổi. Độ trễ 100 ms đo hiệu năng lúc chạy chứ không đo công sức thay đổi hệ thống."},{"id":25,"stem":"Các API có kho riêng. Reserve bắt buộc chờ Billing trong luồng đặt thành công. Metrics phát hành độc lập, Reserve không chờ nó. Bỏ qua broker, và theo đề gom các phụ thuộc đồng bộ bắt buộc vào cùng cụm. Có bao nhiêu quantum?","options":["Hai, gồm Reserve–Billing và Metrics.","Ba, vì có ba chương trình chạy.","Một, vì các phần thuộc cùng một hệ thống.","Bốn, vì phải thêm broker vào số đếm."],"answer":"A","explanation":"Theo giả định đề, phụ thuộc đồng bộ bắt buộc ghép Reserve và Billing. Metrics tách vì Reserve có thể hoàn thành khi Metrics dừng. Số tiến trình tự nó không cho ra số quantum.","code":"Reserve ──chờ phản hồi──→ Billing\nReserve ──phát sự kiện──→ Broker ──→ Metrics"},{"id":26,"stem":"Hai quầy cùng tranh giữ suất tham quan cuối cùng. Search dùng bản sao có thể trễ, Reservation sở hữu trạng thái thật. Cách nào bảo vệ bất biến chỉ một quầy giữ thành công?","options":["Cho cả hai quầy xác nhận theo kết quả Search rồi đồng bộ cuối ngày.","Kiểm tra và cập nhật suất nhất quán tại Reservation.","Dùng bộ đếm riêng ở từng máy quầy để kiểm tra trước khi xác nhận.","Phát một sự kiện thành công cho mỗi yêu cầu, rồi mới quyết định số suất."],"answer":"B","explanation":"Cần phân xử hai yêu cầu trên dữ liệu có thẩm quyền bằng giao dịch hoặc cập nhật có điều kiện thích hợp. Bản sao trễ có thể dùng cho tra cứu, nhưng không bảo đảm bất biến khi tranh chấp."},{"id":27,"stem":"Reservation công bố reserveSlot() cho client và gọi PaymentAuthorizer để giữ tiền. Từ góc nhìn Reservation, giao diện nào là provided và giao diện nào là required?","options":["Provided là PaymentAuthorizer, required là reserveSlot().","Cả hai là provided vì đều gọi được qua interface.","Cả hai là required vì Reservation cần chúng.","Provided là reserveSlot(), required là PaymentAuthorizer."],"answer":"D","explanation":"Provided là dịch vụ thành phần cung cấp. Required là năng lực thành phần cần từ bên ngoài. Hai giao diện được phân loại theo góc nhìn của Reservation."},{"id":28,"stem":"Theo sơ đồ, có thể bỏ qua một tầng nếu chính tầng đó mở. Đường nào hợp lệ?","options":["UI → Services → Storage","UI → Storage","UI → Business → Storage","UI → Business → Database"],"answer":"C","explanation":"Business đóng nên UI phải đi qua Business. Services mở nên Business có thể đi thẳng Storage. Storage đóng nên không thể bỏ qua nó để gọi Database.","code":"UI [đóng]\n  ↓\nBusiness [đóng]\n  ↓\nServices [mở]\n  ↓\nStorage [đóng]\n  ↓\nDatabase"},{"id":29,"stem":"Nhiều yêu cầu đi qua bốn tầng, nhưng phần lớn các tầng chỉ chuyển tiếp dữ liệu không qua xử lý. Nhận định nào sát nhất?","options":["Có dấu hiệu microkernel, vì các tầng trung gian là registry.","Đây là yêu cầu bắt buộc khi có cùng số layer và tier.","Điều này chứng minh hệ thống cần tách toàn bộ theo microservices.","Có dấu hiệu architecture sinkhole và nên xem lại trách nhiệm các tầng."],"answer":"D","explanation":"Sinkhole mô tả việc đi qua các tầng hầu như không đem lại xử lý. Cần xem tần suất và trách nhiệm thực tế. Layer là phân tách logic, không tương đương với số tier triển khai."},{"id":30,"stem":"Bước giữa của pipeline chuyển độ F sang độ C và giữ nguyên số mẫu. Nó là loại filter nào?","options":["Tester","Transformer","Producer","Consumer"],"answer":"B","explanation":"Bước này thay đổi giá trị đầu vào, nên là transformer. Tester quyết định mẫu có đi tiếp hay không. Producer tạo dữ liệu, còn consumer là đầu nhận.","code":"Read samples → [ C = (F − 32) × 5/9 ] → Write CSV"},{"id":31,"stem":"Phần mềm biên tập phụ đề cần định dạng xuất do nhiều nhóm bổ sung. Lõi cần giữ ổn định và từ chối các gói không tương thích. Chọn phương án phù hợp nhất.","options":["Layered với mỗi định dạng được thêm trực tiếp vào lõi nghiệp vụ.","Pipeline với mọi định dạng là các bước bắt buộc nối tiếp.","Microkernel với registry và hợp đồng plug-in có phiên bản.","Service-Based với DB cấu hình chung và mỗi định dạng buộc sửa lõi."],"answer":"C","explanation":"Microkernel cung cấp điểm mở rộng ổn định và cơ chế tìm, chọn plug-in. Phiên bản hợp đồng giúp kiểm tra tương thích. Định dạng là biến thể để chọn, không phải mọi bước đều bắt buộc."},{"id":32,"stem":"Ba dịch vụ miền hạt thô triển khai riêng, dùng cùng DB quan hệ và phối hợp đổi schema. Kiểu nào sát dữ kiện nhất?","options":["Service-Based Architecture","Modular Monolith","Microkernel","Microservices với sở hữu dữ liệu riêng theo dịch vụ"],"answer":"A","explanation":"Các dịch vụ miền hạt thô và DB dùng chung phù hợp Service-Based. Modular monolith phát hành như một đơn vị. Phương án microservices được nêu dùng quyền sở hữu dữ liệu tách theo dịch vụ."},{"id":33,"stem":"Kiểm kê, tính tiền và gửi SMS đều cần nhận mỗi sự kiện CheckIn. Trong mỗi nhóm, nhiều worker chia tải để xử lý. Cấu hình nào phù hợp?","options":["Một queue với tất cả worker của ba nhóm cạnh tranh cùng nhận.","Một subscription dùng chung để một trong ba nhóm xử lý mỗi sự kiện.","Một topic với ba subscription riêng, worker chia tải trong từng subscription.","Một queue cho SMS, nhóm khác chờ SMS xong rồi đọc log."],"answer":"C","explanation":"Topic fan-out tới ba subscription. Các worker trong một nhóm chia tải trên bản dành cho nhóm đó. Một queue cạnh tranh dùng chung không bảo đảm cả ba nhóm cùng nhận."},{"id":34,"stem":"Saga đã giữ chỗ và trừ điểm. Bước phát hành vé thất bại vĩnh viễn. Mỗi bước đã commit trong DB của dịch vụ riêng. Phương án phù hợp?","options":["Bù trả điểm và nhả chỗ, thiết kế để bước bù xử lý lặp an toàn.","Rollback một giao dịch ACID duy nhất đã bao cả ba DB.","Tiếp tục trừ điểm cho đến khi các DB đồng bộ.","Giữ chỗ vô thời hạn và đánh dấu Saga thành công."],"answer":"A","explanation":"Các bước đã commit nên Saga cần hành động bù theo nghiệp vụ. Xử lý lặp an toàn tránh trả điểm thêm nếu lệnh bù được giao lại."},{"id":35,"stem":"Nhóm bốn người phải phát hành trong một tháng. Luồng đặt lịch cần giao dịch nhất quán, tải vừa và các phần chưa cần phát hành riêng. Phương án khởi đầu nào sát nhất?","options":["Microservices sở hữu DB riêng và thêm Saga ngay từ đầu.","Modular monolith với ranh giới mã rõ và một đơn vị triển khai.","Mỗi hàm thành một dịch vụ qua mạng để dễ chỉnh từng hàm.","Mọi logic trong một module chung không có ranh giới."],"answer":"B","explanation":"Modular monolith giữ giao dịch cục bộ, ít tốn công vận hành phân tán, đồng thời vẫn tách nghiệp vụ trong mã. Quyết định có thể xét lại khi tải hoặc tổ chức thay đổi."},{"id":36,"stem":"Nhóm muốn ghi “CatalogRules độc lập với UiWidgets, CatalogUi được phép dùng CatalogRules”. Khung nhìn và quan hệ nào phù hợp?","options":["C\u0026C view với connector HTTP đồng bộ.","Deployment view ánh xạ hai phần vào hai máy.","Work assignment view giao hai phần cho hai nhóm.","Module view với quan hệ được phép dùng hoặc phụ thuộc được ghi rõ."],"answer":"D","explanation":"Yêu cầu nói về mã nguồn và quy tắc phụ thuộc tĩnh. Chú giải nên phân biệt phụ thuộc thực tế với phụ thuộc được phép, vì chúng có thể khác nhau."},{"id":37,"stem":"Sơ đồ chỉ cho biết Portal gọi Scoring API và nhận sự kiện sau đó. Muốn biết khi timeout Portal có trả kết quả tạm trước khi nhận điểm lại hay không, nên bổ sung gì?","options":["Sơ đồ phân rã package của Portal.","Sequence diagram mô tả nhánh timeout và sự kiện trả điểm.","Bản đồ phân công quản lý máy chủ.","Bảng công nghệ của từng tiến trình."],"answer":"B","explanation":"C\u0026C mô tả thành phần và kết nối runtime. Sequence diagram bổ sung trình tự và nhánh lỗi, làm rõ có trả kết quả tạm trước sự kiện hay không.","code":"Portal ──HTTP──→ Scoring API\nPortal ←──sự kiện điểm── Broker"},{"id":38,"stem":"Một sơ đồ nối Payments với thư mục payments-core. Sơ đồ khác nối Payments API replica A với Node EU-1. Hai sơ đồ lần lượt thuộc kiểu allocation nào?","options":["Implementation và deployment.","Work assignment và deployment.","Module decomposition và implementation.","Deployment và work assignment."],"answer":"A","explanation":"Implementation ánh xạ phần mềm tới tổ chức mã hoặc build. Deployment ánh xạ phần chạy vào hạ tầng. Work assignment sẽ chỉ đội hoặc người chịu trách nhiệm."},{"id":39,"stem":"Trong C\u0026C view, đường nối output port publish của PublishClient với publisher role của EventChannel được gọi là gì?","options":["Allocation","Generalization","Attachment","Uses"],"answer":"C","explanation":"Port thuộc component và role thuộc connector. Attachment mô tả việc gắn một port vào một vai trò cụ thể của connector.","code":"PublishClient [publish port] ──?── [publisher role] EventChannel"},{"id":40,"stem":"FraudRules được đóng gói trong Risk API. Risk API có bản sao ở hai vùng. Nhận định nào hợp lý khi đối chiếu khung nhìn?","options":["Mỗi vùng phải chạy FraudRules như một tiến trình riêng.","Cả ba tên đều là module cùng cấp.","Mỗi replica tạo ra một module mới trong sơ đồ phụ thuộc mã.","FraudRules là module, Risk API là thành phần runtime và các bản sao được ánh xạ trong deployment view."],"answer":"D","explanation":"Tên module cho biết cấu trúc mã. Tên API cho biết đơn vị thực thi. Deployment ánh xạ bản sao tới hạ tầng. Các quan hệ này liên thông qua ánh xạ mà không cần coi thư viện và tiến trình là một."}]</script>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const quiz = JSON.parse(byId('quiz-data').textContent);
+    const letters = ['A', 'B', 'C', 'D'];
+    const sections = [
+    {
+        "start":  1,
+        "end":  5,
+        "title":  "Bài 1 · Giới thiệu kiến trúc"
+    },
+    {
+        "start":  6,
+        "end":  13,
+        "title":  "Bài 2 · Năm nguyên lý SOLID"
+    },
+    {
+        "start":  14,
+        "end":  21,
+        "title":  "Bài 3 · Tư duy kiến trúc và tính mô-đun"
+    },
+    {
+        "start":  22,
+        "end":  27,
+        "title":  "Bài 4 · Đặc điểm kiến trúc và thành phần"
+    },
+    {
+        "start":  28,
+        "end":  35,
+        "title":  "Bài 5 · Các kiểu kiến trúc"
+    },
+    {
+        "start":  36,
+        "end":  40,
+        "title":  "Bài 6 · Tài liệu kiến trúc"
+    }
+];
+    const storageKey = 'co5185-bai-1-6-practice-40-v1';
+
+    function loadProgress() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey));
+        const picks = Object.fromEntries(Object.entries(stored?.picks ?? {}).filter(([id, pick]) =>
+          Number.isInteger(Number(id)) && Number(id) >= 1 && Number(id) <= quiz.length && letters.includes(pick)
+        ));
+        const current = stored?.current;
+        const reviewed = new Set(Array.isArray(stored?.reviewed) ? stored.reviewed.filter(id =>
+          Number.isInteger(id) && picks[id] && picks[id] !== quiz[id - 1]?.answer
+        ) : []);
+        return { picks, reviewed, current: Number.isInteger(current) && current >= 1 && current <= quiz.length ? current : 1 };
+      } catch {
+        return { picks: {}, reviewed: new Set(), current: 1 };
+      }
+    }
+
+    let { picks, reviewed, current } = loadProgress();
+    let returnQuestion = null;
+    let reviewPick;
+    const options = byId('options');
+    const map = byId('map');
+    const progress = byId('progress');
+    const feedback = byId('feedback');
+    const heading = byId('question');
+    const sectionSelect = byId('section');
+    const previous = byId('previous');
+    const next = byId('next');
+    const unanswered = byId('unanswered');
+    const review = byId('review');
+    progress.max = quiz.length;
+
+    function pendingReview() {
+      return quiz.filter(({ id, answer }) => picks[id] && picks[id] !== answer && !reviewed.has(id));
+    }
+
+    function currentPick() {
+      return returnQuestion === null ? picks[current] : reviewPick;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ picks, reviewed: [...reviewed], current: returnQuestion ?? current }));
+      } catch { /* Storage may be disabled for local files. */ }
+    }
+
+    function renderProgress(section) {
+      const done = Object.keys(picks).length;
+      const correct = quiz.filter(question => picks[question.id] === question.answer).length;
+      byId('count').textContent = `${done}/${quiz.length} đã làm`;
+      byId('score').textContent = `${correct} đúng lần đầu`;
+      progress.value = done;
+      unanswered.disabled = done === quiz.length;
+      const pending = pendingReview();
+      const inReview = returnQuestion !== null;
+      unanswered.hidden = inReview;
+      sectionSelect.disabled = inReview;
+      byId('question-list').hidden = inReview;
+      review.disabled = inReview || !pending.length;
+      review.textContent = `Ôn câu sai (${pending.length})`;
+      previous.disabled = !inReview && current === 1;
+      previous.textContent = inReview ? '← Về đề' : '← Câu trước';
+      next.disabled = !inReview && current === quiz.length;
+      next.textContent = 'Câu tiếp →';
+      if (inReview && !pending.length) next.textContent = 'Xong · Về đề';
+      if (inReview && pending.length === 1 && pending[0].id === current) {
+        next.textContent = reviewPick ? 'Thử lại câu này' : 'Về đề';
+      }
+      map.replaceChildren();
+      for (let id = section.start; id <= section.end; id++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'jump';
+        button.textContent = id;
+        const pick = picks[id];
+        const isCorrect = pick === quiz[id - 1].answer;
+        const corrected = reviewed.has(id);
+        if (pick) button.classList.add(isCorrect || corrected ? 'correct' : 'wrong');
+        const status = corrected ? 'đã sửa đúng khi ôn' : pick ? (isCorrect ? 'đúng' : 'sai, cần ôn') : 'chưa làm';
+        button.setAttribute('aria-label', `Câu ${id}, ${status}`);
+        button.title = status;
+        if (id === current) button.setAttribute('aria-current', 'true');
+        button.addEventListener('click', () => goTo(id));
+        map.append(button);
+      }
+    }
+
+    function renderAnswer(question) {
+      const pick = currentPick();
+      feedback.hidden = !pick;
+      if (!pick) {
+        byId('verdict').textContent = '';
+        byId('explanation').textContent = '';
+        return;
+      }
+      for (const button of options.children) {
+        button.setAttribute('aria-disabled', 'true');
+        const value = button.dataset.value;
+        if (value === question.answer) button.classList.add('correct');
+        if (value === pick && value !== question.answer) button.classList.add('wrong');
+      }
+      const isCorrect = pick === question.answer;
+      feedback.dataset.result = isCorrect ? 'correct' : 'wrong';
+      byId('verdict').textContent = isCorrect
+        ? `Đúng! Đáp án ${question.answer}.`
+        : `Chưa đúng. Bạn chọn ${pick}, đáp án đúng là ${question.answer}.`;
+      byId('explanation').textContent = question.explanation;
+    }
+
+    function renderQuestion() {
+      const question = quiz[current - 1];
+      const sectionIndex = sections.findIndex(section => current <= section.end);
+      const section = sections[sectionIndex];
+      sectionSelect.value = sectionIndex;
+      byId('number').textContent = `Câu ${current} / ${quiz.length}`;
+      byId('topic').textContent = returnQuestion === null ? section.title : `Ôn câu sai · ${section.title}`;
+      heading.textContent = question.stem;
+      byId('code-panel').hidden = !question.code;
+      byId('code').textContent = question.code || '';
+      options.replaceChildren();
+      question.options.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'option';
+        button.dataset.value = letters[index];
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = letters[index];
+        const content = document.createElement('span');
+        content.textContent = choice;
+        button.append(letter, content);
+        button.addEventListener('click', () => {
+          if (currentPick()) return;
+          const pick = button.dataset.value;
+          if (returnQuestion === null) {
+            picks[current] = pick;
+          } else {
+            reviewPick = pick;
+            if (pick === question.answer) reviewed.add(current);
+          }
+          saveProgress();
+          renderAnswer(question);
+          renderProgress(section);
+          if (feedback.getBoundingClientRect().bottom > innerHeight) {
+            feedback.scrollIntoView({ block: 'nearest' });
+          }
+        });
+        options.append(button);
+      });
+      renderAnswer(question);
+      renderProgress(section);
+    }
+
+    function goTo(id) {
+      current = id;
+      reviewPick = undefined;
+      saveProgress();
+      renderQuestion();
+      heading.focus({ preventScroll: true });
+      if (heading.getBoundingClientRect().top < 0 || heading.getBoundingClientRect().bottom > innerHeight) {
+        heading.scrollIntoView({ block: 'center' });
+      }
+    }
+
+    function endReview() {
+      const id = returnQuestion;
+      returnQuestion = null;
+      goTo(id);
+    }
+
+    previous.addEventListener('click', () => {
+      if (returnQuestion === null) goTo(current - 1);
+      else endReview();
+    });
+    next.addEventListener('click', () => {
+      if (returnQuestion === null) {
+        goTo(current + 1);
+        return;
+      }
+      const others = pendingReview().filter(question => question.id !== current);
+      const target = others.find(question => question.id > current) || others[0];
+      if (target) goTo(target.id);
+      else if (reviewPick && !reviewed.has(current)) goTo(current);
+      else endReview();
+    });
+    review.addEventListener('click', () => {
+      const [first] = pendingReview();
+      if (!first) return;
+      returnQuestion = current;
+      goTo(first.id);
+    });
+    sectionSelect.addEventListener('change', () => goTo(sections[Number(sectionSelect.value)].start));
+    unanswered.addEventListener('click', () => {
+      const first = quiz.find(question => question.id > current && !picks[question.id]);
+      const target = first || quiz.find(question => !picks[question.id]);
+      if (target) goTo(target.id);
+    });
+    byId('reset').addEventListener('click', () => {
+      if (Object.keys(picks).length && !window.confirm('Xóa các lựa chọn đã lưu và bắt đầu lại?')) return;
+      picks = {};
+      reviewed.clear();
+      returnQuestion = null;
+      goTo(1);
+    });
+    renderQuestion();
+  </script>
+</body>
+</html>
